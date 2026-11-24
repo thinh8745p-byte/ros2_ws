@@ -1,0 +1,28 @@
+# ===== TREN LOP (domain 58) =====
+source /opt/ros/jazzy/setup.zsh
+cd ~/ros2_ws
+source install/setup.zsh
+export ROS_DOMAIN_ID=58 XE=xe_that
+ros2 daemon stop; ros2 daemon start
+ros2 topic list
+
+colcon build --packages-select my_publisher
+source install/setup.zsh
+
+ros2 run my_publisher mobile_robot_dieukhienbanphim
+
+
+# ===== O NHA (domain 15) =====
+# Terminal 1: doi domain, build, chay may chu gia
+cd ~/ros2_ws
+sed -i 's/^DOMAIN_ID = [0-9]*/DOMAIN_ID = 15/' src/my_publisher/my_publisher/mobile_robot_dieukhienbanphim.py
+source /opt/ros/jazzy/setup.zsh
+colcon build --packages-select my_publisher
+source install/setup.zsh
+export XE=xe_that
+ros2 run my_publisher mo_phong_phim
+
+# Terminal 2: dieu khien
+source /opt/ros/jazzy/setup.zsh && cd ~/ros2_ws && source install/setup.zsh
+export XE=xe_that
+ros2 run my_publisher mobile_robot_dieukhienbanphim

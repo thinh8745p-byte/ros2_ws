@@ -1,0 +1,13 @@
+
+source /opt/ros/jazzy/setup.zsh
+cd ~/ros2_ws
+source install/setup.zsh
+export ROS_DOMAIN_ID=60 XE=xe_that
+ros2 daemon stop; ros2 daemon start
+ros2 topic list
+
+colcon build --packages-select my_publisher
+source install/setup.zsh
+
+
+ros2 run my_publisher mobile_robot_dht

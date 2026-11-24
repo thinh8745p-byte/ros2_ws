@@ -1,0 +1,30 @@
+
+source /opt/ros/jazzy/setup.zsh
+cd ~/ros2_ws
+source install/setup.zsh
+export ROS_DOMAIN_ID=60 XE=xe_that
+ros2 daemon stop; ros2 daemon start
+ros2 topic list
+
+colcon build --packages-select my_publisher
+source install/setup.zsh
+
+# kiem tra (terminal khac, cung cac lenh source/export o tren)
+ros2 topic echo /xe_that/pose_ban_do --field data
+ros2 topic info /xe_that/vrobot          # chi 1 publisher khi dang chay
+ros2 topic echo /xe_that/vrobot --field data
+
+
+ros2 run my_publisher quy_dao_mobile
+# A = pose luc bat dau, nhap B: x y theta_do   vd: 1.6 1.0 90   (Ctrl+C khi dang chay -> dung xe)
+
+
+# --- quy_dao_mobile_thoi_gian (bam moc thoi gian T) ---
+# cung source/export/build o tren, roi:
+ros2 run my_publisher quy_dao_mobile_thoi_gian
+# A = pose hien tai; nhap B + T (tuy chon):
+#   x y theta_do [T_s]
+#   vd khong T:  1.6 1.0 90          -> dung T_min (nhanh nhat trong gioi han)
+#   vd co T:     1.6 1.0 90 20       -> dat dich trong ~20 s (neu T < T_min -> dung T_min)
+# log: T_min | T dat | s vs s_ref | lech thoi gian cuoi chuyen
+# Ctrl+C khi dang chay -> dung xe

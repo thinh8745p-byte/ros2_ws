@@ -1,0 +1,138 @@
+=== Robot 1 (CT3_Robot_1.STEP) — 5 khop (q1 +Z, q2 q3 q4 -Y, q5 +Z) + IK + FreeCAD ===
+0) CODE FREECAD XÁC ĐỊNH TÂM
+import FreeCAD as App
+
+doc = App.ActiveDocument
+root = doc.getObject("CT3_Robot_1")
+
+def all_features(o, link):
+    if o.Label.startswith("Link_") or o.Label.startswith("Base_"):
+        link = o.Label
+    out = []
+    if o.TypeId == "App::Part":
+        for k in o.Group:
+            if k.TypeId in ("App::Origin", "App::Line", "App::Plane"):
+                continue
+            out += all_features(k, link)
+    elif o.TypeId == "Part::Feature":
+        out.append((o, link))
+    return out
+
+seen = set()
+by_link = {}
+for f, link in all_features(root, ""):
+    sh = f.Shape.copy()
+    sh.Placement = f.getGlobalPlacement()
+    for fa in sh.Faces:
+        s = fa.Surface
+        if s.__class__.__name__ != "Cylinder" or abs(s.Radius - 10.5) > 0.15:
+            continue
+        c, a = s.Center, s.Axis
+        key = (round(c.x, 1), round(c.y, 1), round(c.z, 1))
+        if key in seen:
+            continue
+        seen.add(key)
+        by_link.setdefault(link, []).append((f.Label, c, a))
+
+for i in range(1, 6):
+    link = "Link_%d.step" % i
+    cand = by_link.get(link, [])
+    # Link_5 co them dia khop kep (truc X). q5 la dia truc dung.
+    if i == 5:
+        cand = [t for t in cand if abs(t[2].z) > 0.9]
+    label, c, a = cand[0]
+    print("q%d | %s | %s" % (i, link, label))
+    print("    Tam  = (%.3f, %.3f, %.3f)" % (c.x, c.y, c.z))
+    print("    Truc = (%.3f, %.3f, %.3f)" % (a.x, a.y, a.z))
+
+1) Tinh goc tu diem (mm), terminal:
+   cd ~/ros2_ws
+   python3 robot1_point_to_joints.py
+   python3 robot1_point_to_joints.py 150 20 300
+
+   Copy 2 dong TARGET_MM va Q_DEG vao robot1_freecad_joints_to_tcp.py
+
+2) FreeCAD: mo ~/ros2_ws/CT3_Robot_1.STEP
+
+   TCP home CAD: 32.358, 18.082, 429.199 (q=0, dinh holder-1). IK chi giai q1..q4, q5 = 0.
+
+   Ap goc + in sai so (khong mo slider):
+   exec(open("/home/thinh/ros2_ws/robot1_freecad_joints_to_tcp.py", encoding="utf-8").read())
+
+   Hoac keo goc bang GUI:
+   exec(open("/home/thinh/ros2_ws/robot1_freecad_joint_control.py", encoding="utf-8").read())
+
+=== Robot 2 (CT3_Robot_2.STEP) — DH + IK + FreeCAD ===
+
+1) Tinh goc tu diem (mm), terminal:
+   cd ~/ros2_ws
+   python3 robot2_point_to_joints.py
+   python3 robot2_point_to_joints.py 200 50 220
+
+   Copy 2 dong TARGET_MM va Q_DEG vao robot2_freecad_joints_to_tcp.py
+
+2) FreeCAD: mo ~/ros2_ws/CT3_Robot_2.STEP
+
+   TCP home CAD: ~258.313, -16, 251.122 (q=0). Copy Q_DEG tu IK, khong de [0,0,0,0] neu muon toi diem TARGET.
+
+   Ap goc + in sai so (khong mo slider):
+   exec(open("/home/thinh/ros2_ws/robot2_freecad_joints_to_tcp.py", encoding="utf-8").read())
+
+   Hoac keo goc bang GUI:
+   exec(open("/home/thinh/ros2_ws/robot2_freecad_joint_control.py", encoding="utf-8").read())
+
+=== Robot 3 (CT3_Robot_3.STEP) — truc quay doc tu STEP + IK + FreeCAD ===
+
+0) Xác định tọa độ tâm J1 J2:
+VỚI j1, j2
+f=Gui.Selection.getSelectionEx()[0].SubObjects[0]
+for i,e in enumerate(f.Edges):
+    try:
+        print(i,"Tam =",e.Curve.Center,"R =",e.Curve.Radius)
+    except:
+        pass
+VỚI J3, J4 (phai chon MAT TRU lo tru, khong chon mat phang Link):
+  - Trong FreeCAD: chon 1 Face ben trong lo (mau tru/cong), Ctrl+click canh tron neu can.
+  - Neu in ra Part.Plane -> chon lai: canh tron (Edge) hoac mat tru (Cylinder).
+
+import Part
+s = Gui.Selection.getSelectionEx()[0].SubObjects[0]
+print("Loai:", s.ShapeType)
+if s.ShapeType == "Edge":
+    c = s.Curve
+    if hasattr(c, "Radius"):
+        print("R =", c.Radius, "| Tam =", c.Center, "| Truc =", c.Axis)
+    else:
+        print("Canh khong phai tron. Thu chon canh tron khac hoac mat tru.")
+elif s.ShapeType == "Face":
+    surf = s.Surface
+    print("Surface:", surf.TypeId)
+    if isinstance(surf, Part.Cylinder):
+        print("R =", surf.Radius, "| Tam =", surf.Center, "| Truc =", surf.Axis)
+    else:
+        print("Khong phai tru. Chon mat trong lo khop (Cylinder) hoac canh tron (Circle).")
+else:
+    print("Chon Edge (canh tron) hoac Face (mat tru).")
+
+1) Tinh goc tu diem (mm), terminal:
+   cd ~/ros2_ws
+   python3 robot3_point_to_joints.py
+   python3 robot3_point_to_joints.py 200 50 220
+
+   Copy 2 dong TARGET_MM va Q_DEG vao robot3_freecad_joints_to_tcp.py
+
+2) FreeCAD: mo ~/ros2_ws/CT3_Robot_3.STEP
+
+   TCP home CAD: ~268.919, -1.272, 251.122 (q=0). Copy Q_DEG tu IK, khong de [0,0,0,0] neu muon toi diem TARGET.
+
+   Ap goc + in sai so (khong mo slider):
+   exec(open("/home/thinh/ros2_ws/robot3_freecad_joints_to_tcp.py", encoding="utf-8").read())
+
+   Hoac keo goc bang GUI:
+   exec(open("/home/thinh/ros2_ws/robot3_freecad_joint_control.py", encoding="utf-8").read())
+
+=== ROS (robot khac / URDF) — neu can ===
+cd ~/ros2_ws
+colcon build
+source install/setup.zsh
+ros2 launch urdf_tutorial display.launch.py model:=$HOME/ros2_ws/src/my_robot_description/urdf/arm.urdf

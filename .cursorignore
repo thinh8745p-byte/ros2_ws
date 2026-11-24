@@ -1,0 +1,17 @@
+# Chỉ index src/my_publisher
+/*
+!/.cursorignore
+!/AGENTS.md
+!/src/
+/src/*
+!/src/my_publisher/
+
+# Cache và môi trường trong package
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.venv/
+venv/
+env/

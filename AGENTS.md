@@ -1,0 +1,3 @@
+- Work only in src/my_publisher/. Do not open the rest of the workspace, virtualenvs, build/, install/, log/, or system libraries.
+- Preserve nodes, topics, interfaces, and layout.
+- Check narrowly; build with colcon build --packages-select my_publisher only when needed.

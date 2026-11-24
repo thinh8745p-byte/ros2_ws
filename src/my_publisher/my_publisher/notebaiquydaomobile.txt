@@ -1,0 +1,32 @@
+source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=60
+ros2 topic echo /xe_that/pose_ban_do --field data
+
+===== BAI: XE MECANUM DI TOI DIEM (x, y, theta) SAU T GIAY =====
+
+YEU CAU
+- Doc pose: /xe_that/pose_ban_do (Float64MultiArray) = [x (m), y (m), theta (rad)]
+- Nhap dich: x y theta_do T   (bo T -> chay nhanh nhat)
+- Toi dich dung luc T, lech < 5 cm va < 10 do
+- Chi dung x_dot va theta_dot (y_dot = 0)
+- Gui lenh: /xe_that/vrobot (Float64MultiArray) = [x_dot, 0, theta_dot], moi so trong [-1, 1], 10 Hz
+
+THUAT TOAN (mau: test/setup_xe_den_diem_v10.sh, node den_diem_xe_T)
+1. Lap duong di nhanh nhat: cong bac 3 (toi/lui) | xoay - di thang - xoay | 2 doan qua diem trung gian
+2. Luat thoi gian hinh thang de het duong dung T; T qua nho -> bao T toi thieu
+3. Bam quy dao Kanayama:
+     e1 = cos(th) dx + sin(th) dy,  e2 = -sin(th) dx + cos(th) dy,  e3 = th_d - th
+     v = v_d cos(e3) + K1 e1,  w = w_d + K2 v_d e2 + K3 sin(e3)
+     vrobot = [2.0 v, 0, 2.5 w]
+4. Bu tre pose (~0.15 s), bu vung chet (xoay tai cho can theta_dot >= 0.65), mat pose > 1.5 s -> dung
+
+CHAY
+  bash src/my_publisher/my_publisher/test/setup_xe_den_diem_v10.sh
+  source /opt/ros/jazzy/setup.bash && source ~/mecanum_ws/install/setup.bash
+  export ROS_DOMAIN_ID=60 XE=xe_that
+  ros2 run xe_den_diem den_diem_xe_T
+  Lenh: x y theta_do T (vd 1.6 1.0 90 10) | xem x y theta_do T | p | v | q | Ctrl+C dung
+
+LUU Y
+- Script ghi domain 58, may nay dung 60; phai source jazzy truoc
+- Khong chay cung mobile_robot.py; chi 1 node gui /xe_that/vrobot

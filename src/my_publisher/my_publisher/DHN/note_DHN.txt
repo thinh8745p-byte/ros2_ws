@@ -1,0 +1,36 @@
+1) Robot 1:
+export ROS_DOMAIN_ID=10
+ros2 topic pub -r 10 /arm_controller/commands std_msgs/msg/Float64MultiArray "{data: [0.0, 0.0, 0.0, 0.0, 0.0]}"
+ros2 topic echo /link_6/pose
+
+Chạy code:
+cd ~/ros2_ws
+colcon build --packages-select my_publisher
+source install/setup.zsh
+export ROS_DOMAIN_ID=10
+ros2 run my_publisher arm_client1
+
+2) Robot 2:
+export ROS_DOMAIN_ID=20
+ros2 topic pub -r 10 /arm_controller/commands std_msgs/msg/Float64MultiArray "{data: [0.0, 0.0, 0.0, 0.0]}"
+ros2 topic echo /link_5/pose
+
+Chạy code:
+cd ~/ros2_ws
+colcon build --packages-select my_publisher
+source install/setup.zsh
+export ROS_DOMAIN_ID=20
+ros2 run my_publisher arm_client2
+
+3) Robot 3:
+export ROS_DOMAIN_ID=30
+ros2 topic pub -r 10 /arm_controller/commands std_msgs/msg/Float64MultiArray "{data: [0.0, 0.0, 0.0, 0.0]}"
+ros2 topic echo /link_5/pose
+
+Chạy code:
+cd ~/ros2_ws
+colcon build --packages-select my_publisher
+source install/setup.zsh
+export ROS_DOMAIN_ID=30
+ros2 run my_publisher arm_client3
+
